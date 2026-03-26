@@ -1,0 +1,102 @@
+name: Flet Android APK 自动化构建
+
+on:
+  # 推送到 main 分支时自动触发
+  push:
+    branches: [main]
+  # 创建 Release 时触发
+  release:
+    types: [published]
+  # 允许手动触发
+  workflow_dispatch:
+    inputs:
+      build-type:
+        description: '构建类型'
+        required: true
+        default: 'release'
+        type: choice
+        options:
+          - release
+          - debug
+
+env:
+  PYTHON_VERSION: '3.12'  # 与你本地开发版本保持一致
+  JAVA_VERSION: '17'
+
+jobs:
+  build-android-apk:
+    name: 构建 Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60  # 构建超时时间
+
+    steps:
+      # 1. 检出代码
+      - name: 检出源代码
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # 2. 设置 Python 环境
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: 'pip'
+
+      # 3. 安装依赖
+      - name: 安装 Flet 及项目依赖
+        run: |
+          python -m pip install --upgrade pip
+          
+          # 优先使用 pyproject.toml，否则使用 requirements.txt
+          if [ -f "pyproject.toml" ]; then
+            pip install .
+          elif [ -f "requirements.txt" ]; then
+            pip install -r requirements.txt
+          else
+            pip install flet>=0.82.0
+          fi
+          
+          echo "已安装的Python包:"
+          pip list
+
+      # 4. 设置 Java 环境（Android 构建必需）
+      - name: 设置 Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: 'gradle'
+
+      # 5. 执行 APK 构建
+      - name: 构建 APK
+        run: |
+          # 基础构建命令
+          BUILD_CMD="flet build apk --yes"
+          
+          # 如果是 Debug 构建，添加 --debug 参数
+          if [ "${{ github.event.inputs.build-type }}" = "debug" ]; then
+            BUILD_CMD="$BUILD_CMD --debug"
+          fi
+          
+          # 显示详细日志
+          BUILD_CMD="$BUILD_CMD --verbose"
+          
+          echo "执行命令: $BUILD_CMD"
+          eval $BUILD_CMD
+
+      # 6. 上传 APK 作为构建产物
+      - name: 上传 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: flet-android-apk
+          path: build/android/apk/release/*.apk
+          retention-days: 30  # 保留30天
+
+      # 7. 如果启用了 ABI 拆分，上传所有拆分的 APK
+      - name: 上传拆分的 APK（如果存在）
+        uses: actions/upload-artifact@v4
+        with:
+          name: flet-android-apk-split
+          path: build/android/apk/release/split/*
+          retention-days: 30

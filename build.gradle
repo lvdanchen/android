@@ -1,0 +1,25 @@
+buildscript{
+    repositories {
+        // 将默认的 google() 和 mavenCentral() 替换或注释掉
+        // google()
+        // mavenCentral()
+
+        // 添加阿里云镜像
+        maven { url 'https://maven.aliyun.com/repository/public/' }
+        maven { url 'https://maven.aliyun.com/repository/google/' }
+        maven { url 'https://maven.aliyun.com/repository/gradle-plugin/' }
+        // mavenCentral()
+        // google()
+    }
+}
+
+allprojects {
+    repositories {
+        // 同样，替换或注释掉默认的仓库
+        // google()
+        // mavenCentral()
+
+        maven { url 'https://maven.aliyun.com/repository/google/' }
+        maven { url 'https://maven.aliyun.com/repository/public/' }
+    }
+}

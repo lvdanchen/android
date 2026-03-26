@@ -1,0 +1,20 @@
+allprojects{
+    repositories{
+        // 替换为阿里云镜像
+        maven{
+            url 'https://maven.aliyun.com/repository/google'
+            name 'Aliyun Google'
+        }
+        maven{
+            url 'https://maven.aliyun.com/repository/pubilic'
+            name 'Aliyun Public'
+        }
+        maven{
+            url 'https://maven.aliyun.com/repository/gradle-plugin'
+            name 'Aliyun Gradle Plugin'
+        }
+        // 保留原始仓库作为备选
+        mavenCentral()
+        google()
+    }
+}

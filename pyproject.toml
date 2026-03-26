@@ -1,0 +1,53 @@
+[project]
+name = "bookscanner"
+version = "0.1.0"
+description = "书籍装箱扫描助手"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "flet",
+    "pandas",
+    "openpyxl",
+    "pillow",
+    "numpy"
+]
+
+[tool.flet]
+org = "com.yourname"
+product = "书籍装箱扫描助手"
+company = "LVDC"
+copyright = "Copyright (C) 2025"
+# 声明需要从源码或特定源安装的包。下面的是与在安卓上运行的包，与window平台的不同，需要单独设置
+source_package = [
+    "tess-two",  # ocr扫描插件
+    "google-ml-kit"  # 条码扫描插件
+]
+
+[tool.flet.app]
+path = "src"
+
+# 安卓平台的特定设置
+[tool.flet.android]
+# 声明使用原生插件
+plugins = [
+    "tess-two",  # ocr扫描插件
+    "google-ml-kit"  # 条码扫描插件
+]
+
+# 如果需要使用ZBAR作为备用
+[tool.flet.android.zbar]
+enabled = true
+
+# 使用摄像头的权限
+[tool.flet.android.permission]
+android.permission.CAMERA = true
+android.permission.INTERNET = true
+
+#生成签名秘钥，在终端中生成，不在此处生成，生成后的秘钥用于配置签名信息
+#keytool -genkey -v -keystore ~/upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+#配置签名信息，在google商店发行需要签名
+#[tool.flet.android.signing]
+#key_store = "/path/to/upload-keystore.jks"
+#key_store_password = "your_password"
+#key_alias = "upload"
+#key_password = "your_key_password"
